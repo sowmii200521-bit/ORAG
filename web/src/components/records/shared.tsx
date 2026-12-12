@@ -162,7 +162,7 @@ export function FindDialog({ open, onOpenChange, onFound }: { open: boolean; onO
       open={open}
       onOpenChange={onOpenChange}
       title="Find record types"
-      description="Strata looks for tables and “Label: value” lists that repeat across a collection's documents, and suggests a record type for each. Nothing is extracted until you activate one."
+      description="Causway looks for tables and “Label: value” lists that repeat across a collection's documents, and suggests a record type for each. Nothing is extracted until you activate one."
       footer={
         <>
           <Button variant="ghost" onClick={() => onOpenChange(false)}>

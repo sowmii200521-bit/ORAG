@@ -26,3 +26,10 @@ graphify-out/
 
 # Eval run data (database files, uploaded copies)
 backend/eval/.data/
+
+# Local PostgreSQL
+.pgsql16/
+
+# Local session cookies and backups
+cookie.txt
+*.bak

@@ -87,7 +87,7 @@ export function DocumentSheet({ source, onClose }: { source: SourceRef | null; o
         {source?.origin === "web" ? (
           <div className="flex flex-col items-start gap-3 text-[13px] text-ink-2">
             <p className="leading-relaxed text-ink-3">
-              This source came from a web search. Strata reads the page when it needs more than the snippet; open
+              This source came from a web search. Causway reads the page when it needs more than the snippet; open
               the original to see it in full.
             </p>
             {source.url ? (

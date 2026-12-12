@@ -19,7 +19,7 @@ const KINDS: { kind: SourceKind; title: string; body: string; icon: typeof IconF
   { kind: "web", title: "Crawl a website", body: "Docs sites, wikis, help centres. Follows links on the same domain and respects robots.txt.", icon: IconGlobe },
   { kind: "github", title: "GitHub repository", body: "READMEs, docs folders and Markdown across a repo. Public, or private with a token.", icon: IconRepo },
   { kind: "gdrive", title: "Google Drive", body: "Docs, Sheets, Slides and files from shared drives or folders, through a service account.", icon: IconDrive },
-  { kind: "slack", title: "Slack", body: "Threads and channel history from the channels your Strata bot has been invited to.", icon: IconChannel },
+  { kind: "slack", title: "Slack", body: "Threads and channel history from the channels your Causway bot has been invited to.", icon: IconChannel },
   { kind: "notion", title: "Notion", body: "Pages and database entries shared with a Notion integration, kept in sync as they change.", icon: IconWiki },
 ];
 
@@ -198,7 +198,7 @@ export function AddSourceDialog({ open, onOpenChange, slug }: { open: boolean; o
         <div className="flex flex-col gap-4">
           {kind === "web" ? (
             <>
-              <Field label="Start URL" htmlFor="src-url" hint="Strata follows links within this domain.">
+              <Field label="Start URL" htmlFor="src-url" hint="Causway follows links within this domain.">
                 <Input id="src-url" placeholder="https://docs.example.com" value={web.url} onChange={(e) => setWeb({ ...web, url: e.target.value })} autoFocus />
               </Field>
               <div className="grid grid-cols-2 gap-3">

@@ -30,7 +30,11 @@ export default function ConversationPage({ params }: { params: Promise<{ id: str
   const { id } = use(params);
   const { org, orgs } = useCurrentOrg();
   const qc = useQueryClient();
-  const convo = useQuery({ queryKey: qk.conversation(org.slug, id), queryFn: () => api.conversation(org.slug, id) });
+  const convo = useQuery({
+    queryKey: qk.conversation(org.slug, id),
+    queryFn: () => api.conversation(org.slug, id),
+    refetchOnMount: "always",
+  });
   const agents = useAgents(org.slug);
   const health = useHealth();
   const fullOrg = useOrg(org.slug);
@@ -44,12 +48,18 @@ export default function ConversationPage({ params }: { params: Promise<{ id: str
 
   // Seed composer settings from the conversation once.
   useEffect(() => {
+    if (id && org?.slug) {
+      try {
+        localStorage.setItem(`causway-last-chat-${org.slug}`, id);
+        localStorage.setItem(`strata-last-chat-${org.slug}`, id);
+      } catch {}
+    }
     const c = convo.data?.conversation;
     if (!c || hydrated.current) return;
     hydrated.current = true;
     const slugs = orgs.filter((o) => c.scope_org_ids.includes(o.id)).map((o) => o.slug);
     setState((s) => ({ ...s, mode: c.mode, scope: slugs.length ? slugs : [org.slug], agentId: c.agent_id }));
-  }, [convo.data, orgs, org.slug]);
+  }, [convo.data, orgs, org?.slug, id]);
 
   const persisted = useMemo(() => convo.data?.messages ?? [], [convo.data]);
 
@@ -121,7 +131,7 @@ export default function ConversationPage({ params }: { params: Promise<{ id: str
           title="Conversation not found"
           description="It may have been deleted."
           action={
-            <Link href={`/o/${org.slug}/chat`}>
+            <Link href={`/o/${org.slug}/chat?new=1`}>
               <Button variant="primary">New question</Button>
             </Link>
           }

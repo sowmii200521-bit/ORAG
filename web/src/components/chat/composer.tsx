@@ -160,8 +160,8 @@ export function Composer({
         addFiles(e.dataTransfer.files);
       }}
       className={cn(
-        "relative rounded-[18px] border border-line bg-surface shadow-[0_1px_0_rgba(0,0,0,.03),0_10px_30px_-18px_rgba(0,0,0,.25)] transition-[border-color,box-shadow] focus-within:border-line-strong",
-        dragging && "border-accent shadow-[0_0_0_3px_var(--accent-soft)]",
+        "relative rounded-[20px] bg-surface clay-card transition-all focus-within:border-ink/40 focus-within:shadow-[var(--clay-card-hover)]",
+        dragging && "border-ink shadow-[0_0_0_3px_var(--surface-3)]",
       )}
     >
       {dragging ? (
@@ -278,9 +278,9 @@ export function Composer({
               type="submit"
               disabled={!canSend}
               aria-label="Send"
-              className="grid h-8 w-8 place-items-center rounded-full bg-accent text-accent-ink transition-all hover:bg-accent-hover disabled:bg-surface-3 disabled:text-ink-3"
+              className="grid h-8 w-8 place-items-center rounded-full bg-ink text-surface clay-button-primary transition-all hover:bg-ink/90 disabled:bg-surface-3 disabled:text-ink-3 disabled:shadow-none"
             >
-              <IconSend size={16} strokeWidth={1.9} />
+              <IconSend size={16} strokeWidth={2} />
             </button>
           )}
         </div>
@@ -295,7 +295,7 @@ function ModeToggle({ mode, onChange }: { mode: Mode; onChange: (m: Mode) => voi
     { value: "deep", label: "Deep", icon: <IconDeep size={14} />, tip: "Plans, searches iteratively, reads sources, then answers" },
   ];
   return (
-    <div role="radiogroup" aria-label="Answer mode" className="inline-flex rounded-[9px] bg-surface-2 p-0.5">
+    <div role="radiogroup" aria-label="Answer mode" className="inline-flex rounded-[11px] bg-surface-2 p-0.5 clay-inset">
       {opts.map((o) => (
         <Tooltip key={o.value} label={o.tip}>
           <button
@@ -304,11 +304,9 @@ function ModeToggle({ mode, onChange }: { mode: Mode; onChange: (m: Mode) => voi
             aria-checked={mode === o.value}
             onClick={() => onChange(o.value)}
             className={cn(
-              "inline-flex h-7 items-center gap-1.5 rounded-[7px] px-2.5 text-[12.5px] font-medium transition-all",
+              "inline-flex h-7 items-center gap-1.5 rounded-[9px] px-2.5 text-[12.5px] font-medium transition-all select-none",
               mode === o.value
-                ? o.value === "deep"
-                  ? "bg-surface text-accent shadow-[0_0_0_1px_var(--line)]"
-                  : "bg-surface text-ink shadow-[0_0_0_1px_var(--line)]"
+                ? "bg-surface text-ink font-semibold shadow-[0_2px_4px_rgba(0,0,0,0.08),inset_0_1px_1px_rgba(255,255,255,0.9)]"
                 : "text-ink-3 hover:text-ink-2",
             )}
           >
@@ -428,7 +426,7 @@ function AgentPicker({
       <MenuContent className="w-72">
         <MenuLabel>Answer as</MenuLabel>
         <MenuItem icon={<IconAgent size={15} />} onSelect={() => onChange(null)} trailing={!agentId ? <IconCheck size={14} /> : null}>
-          Strata <span className="text-ink-3">— general</span>
+          Causway <span className="text-ink-3">— general</span>
         </MenuItem>
         {agents.map((a) => (
           <MenuItem key={a.id} icon={<Glyph name={a.glyph} size={15} />} onSelect={() => onChange(a.id)} trailing={a.id === agentId ? <IconCheck size={14} /> : null}>

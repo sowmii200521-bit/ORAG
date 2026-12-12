@@ -33,10 +33,10 @@ function LoginForm() {
   }
 
   return (
-    <form onSubmit={submit} className="flex flex-col gap-5">
+    <form onSubmit={submit} className="flex flex-col gap-5 rounded-[20px] bg-surface p-7 clay-card">
       <div>
-        <h1 className="font-display text-[40px] leading-none tracking-tight">Welcome back</h1>
-        <p className="mt-3 text-[14px] text-ink-3">Sign in to pick up where your organizations left off.</p>
+        <h1 className="font-sans text-[28px] font-bold tracking-tight text-ink">Welcome back</h1>
+        <p className="mt-1.5 text-[13.5px] text-ink-3">Sign in to Causway V2 to continue across your organizations.</p>
       </div>
       <Field label="Email" htmlFor="email">
         <Input id="email" type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} autoFocus />
@@ -44,12 +44,12 @@ function LoginForm() {
       <Field label="Password" htmlFor="password" error={error}>
         <Input id="password" type="password" autoComplete="current-password" required value={password} onChange={(e) => setPassword(e.target.value)} />
       </Field>
-      <Button type="submit" variant="primary" size="lg" loading={loading} className="justify-center">
+      <Button type="submit" variant="primary" size="lg" loading={loading} className="w-full justify-center mt-1">
         Sign in <IconArrowRight size={16} />
       </Button>
-      <p className="text-center text-[13px] text-ink-3">
-        New here?{" "}
-        <Link href={`/signup${params.get("next") ? `?next=${encodeURIComponent(params.get("next")!)}` : ""}`} className="font-medium text-ink underline decoration-line-strong underline-offset-4 hover:decoration-accent">
+      <p className="text-center text-[13px] text-ink-3 pt-1">
+        New to Causway?{" "}
+        <Link href={`/signup${params.get("next") ? `?next=${encodeURIComponent(params.get("next")!)}` : ""}`} className="font-medium text-ink underline decoration-line-strong underline-offset-4 hover:decoration-ink">
           Create an account
         </Link>
       </p>

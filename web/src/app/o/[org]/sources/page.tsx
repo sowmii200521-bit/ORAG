@@ -53,7 +53,7 @@ function SourcesInner() {
         <PageHeader
           eyebrow={org.name}
           title="Sources"
-          description="Everything Strata can read for this organization. Each source feeds a collection; the agent only searches collections the asker can see."
+          description="Everything Causway can read for this organization. Each source feeds a collection; the agent only searches collections the asker can see."
           actions={
             isAdmin ? (
               <Button variant="primary" onClick={() => setAdding(true)}>
@@ -74,7 +74,7 @@ function SourcesInner() {
             <EmptyState
               art={<ConduitArt />}
               title="Bring knowledge in"
-              description="Upload files, crawl a documentation site, or connect a GitHub repository. Strata keeps them in sync."
+              description="Upload files, crawl a documentation site, or connect a GitHub repository. Causway keeps them in sync."
               action={
                 isAdmin ? (
                   <Button variant="primary" size="lg" onClick={() => setAdding(true)}>

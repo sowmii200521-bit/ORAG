@@ -101,16 +101,21 @@ async def check_sources(
             )
 
 
+def _day(d: datetime) -> str:
+    """'November 8, 2026'. Portable: strftime's %-d isn't supported on Windows."""
+    return f"{d:%B} {d.day}, {d:%Y}"
+
+
 def render(va: VerifiedAnswer, *, verifier: str | None, owner: str | None) -> str:
     """The indexed text: question as title, the answer without its [n] markers (they
     pointed at the original conversation's sources), then who vouches for it."""
     answer = strip_citations(va.answer)
     answer = re.sub(r"[ \t]+([.,;:!?])", r"\1", answer).strip()
-    stamp = f"Verified answer, reviewed by {verifier or 'an admin'} on {va.verified_at:%B %-d, %Y}"
+    stamp = f"Verified answer, reviewed by {verifier or 'an admin'} on {_day(va.verified_at)}"
     if owner:
         stamp += f"; owner: {owner}"
     if va.expires_at:
-        stamp += f"; valid until {va.expires_at:%B %-d, %Y}"
+        stamp += f"; valid until {_day(va.expires_at)}"
     lines = [f"# {va.question.strip()}", "", answer, "", "---", stamp + "."]
     based_on = [s for s in va.sources if s.get("title")]
     if based_on:

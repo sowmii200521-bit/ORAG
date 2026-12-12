@@ -13,20 +13,20 @@ const serif = Instrument_Serif({
 });
 
 export const metadata: Metadata = {
-  title: { default: "Strata", template: "%s · Strata" },
-  description: "Agentic answers across every organization you belong to.",
+  title: { default: "Causway", template: "%s · Causway" },
+  description: "Agentic intelligence and knowledge retrieval across multiple organizations. Causway V2.",
   icons: { icon: "/favicon.svg" },
 };
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#f5f3ee" },
-    { media: "(prefers-color-scheme: dark)", color: "#121211" },
+    { media: "(prefers-color-scheme: light)", color: "#f6f7f9" },
+    { media: "(prefers-color-scheme: dark)", color: "#090a0d" },
   ],
 };
 
-// Resolve theme before first paint so there is no flash.
-const themeScript = `(function(){try{var t=localStorage.getItem('strata-theme')||'system';var d=t==='dark'||(t==='system'&&matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.dataset.theme=d?'dark':'light';}catch(e){}})();`;
+// Resolve theme before first paint to prevent flashes.
+const themeScript = `(function(){try{var t=localStorage.getItem('causway-theme')||localStorage.getItem('strata-theme')||'system';var d=t==='dark'||(t==='system'&&matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.dataset.theme=d?'dark':'light';}catch(e){}})();`;
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (

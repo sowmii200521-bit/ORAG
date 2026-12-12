@@ -4,7 +4,7 @@ import { use, useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { IconSidebar } from "@/components/icons";
-import { NoResultsArt, OrgMark, StrataMark } from "@/components/illustrations";
+import { CauswayMark, NoResultsArt, OrgMark } from "@/components/illustrations";
 import { OrgContext } from "@/components/layout/org-context";
 import { Sidebar } from "@/components/layout/sidebar";
 import { Button, EmptyState } from "@/components/ui";
@@ -27,6 +27,7 @@ export default function OrgLayout({ children, params }: { children: React.ReactN
 
   useEffect(() => {
     try {
+      localStorage.setItem("causway-last-org", slug);
       localStorage.setItem("strata-last-org", slug);
     } catch {}
   }, [slug]);
@@ -35,8 +36,8 @@ export default function OrgLayout({ children, params }: { children: React.ReactN
 
   if (!me.data) {
     return (
-      <main className="grid min-h-screen place-items-center">
-        <StrataMark size={32} className="strata-pulse text-ink" />
+      <main className="grid min-h-screen place-items-center bg-bg">
+        <CauswayMark size={36} className="causway-pulse text-ink" />
       </main>
     );
   }

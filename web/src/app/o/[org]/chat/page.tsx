@@ -1,17 +1,18 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useMemo, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { Composer, type ComposerState } from "@/components/chat/composer";
-import { IconArrowRight, IconInfo } from "@/components/icons";
+import { IconArrowRight, IconChat, IconClock, IconInfo } from "@/components/icons";
 import { ExcavationArt, GlyphTile } from "@/components/illustrations";
 import { useCurrentOrg } from "@/components/layout/org-context";
 import { api, ApiError } from "@/lib/api";
-import { qk, useAgents, useHealth, useOrg } from "@/lib/queries";
+import { qk, useAgents, useConversations, useHealth, useOrg } from "@/lib/queries";
 import { startTurn } from "@/lib/stream";
-import { cn } from "@/lib/utils";
+import { cn, relativeTime } from "@/lib/utils";
 
 function greeting(name: string) {
   const h = new Date().getHours();
@@ -35,6 +36,7 @@ function NewChat() {
   const agents = useAgents(org.slug);
   const health = useHealth();
   const fullOrg = useOrg(org.slug);
+  const convos = useConversations(org.slug);
   const [state, setState] = useState<ComposerState>({ text: "", mode: "quick", scope: [org.slug], agentId: null });
   const [sending, setSending] = useState(false);
   const params = useSearchParams();
@@ -52,6 +54,28 @@ function NewChat() {
     if (questionParam) setState((s) => ({ ...s, text: questionParam.slice(0, 20000) }));
   }, [questionParam]);
 
+  // If not explicitly asking for a new question and there is an active/previous chat,
+  // restore it immediately so switching features or navigating to chat never loses context.
+  useEffect(() => {
+    const isExplicitNew = params.get("new") === "1" || params.get("new") === "true";
+    if (isExplicitNew || agentParam || questionParam) return;
+
+    let targetId: string | null = null;
+    try {
+      targetId =
+        localStorage.getItem(`causway-last-chat-${org.slug}`) ||
+        localStorage.getItem(`strata-last-chat-${org.slug}`);
+    } catch {}
+
+    if (!targetId && convos.data?.[0]?.id) {
+      targetId = convos.data[0].id;
+    }
+
+    if (targetId) {
+      router.replace(`/o/${org.slug}/chat/${targetId}`);
+    }
+  }, [org.slug, params, agentParam, questionParam, convos.data, router]);
+
   const agent = agents.data?.find((a) => a.id === state.agentId) ?? null;
   const starters = useMemo(() => {
     if (agent) return agent.starter_prompts.map((p) => ({ prompt: p, agent }));
@@ -63,6 +87,10 @@ function NewChat() {
     setSending(true);
     try {
       const convo = await api.createConversation(org.slug, { agent_id: agentId, mode, scope_org_slugs: state.scope });
+      try {
+        localStorage.setItem(`causway-last-chat-${org.slug}`, convo.id);
+        localStorage.setItem(`strata-last-chat-${org.slug}`, convo.id);
+      } catch {}
       qc.setQueryData(qk.conversation(org.slug, convo.id), { conversation: convo, messages: [] });
       void startTurn({
         slug: org.slug,
@@ -94,7 +122,7 @@ function NewChat() {
       <div className="mx-auto flex min-h-full max-w-[760px] flex-col px-5 pt-[12vh] pb-12">
         <div className="animate-rise">
           <ExcavationArt className="mb-6 !max-w-[150px] opacity-90" />
-          <h1 className="font-display text-[44px] leading-[1.02] tracking-tight sm:text-[52px]">{greeting(user.name)}</h1>
+          <h1 className="font-sans font-bold text-[36px] leading-[1.1] tracking-tight sm:text-[46px] text-ink">{greeting(user.name)}</h1>
           <p className="mt-3 text-[15px] leading-relaxed text-ink-3">
             {multi ? (
               <>Ask across {state.scope.length} organizations — every answer shows which one each source came from.</>
@@ -107,7 +135,24 @@ function NewChat() {
           </p>
         </div>
 
-        <div className="mt-8 animate-rise [animation-delay:60ms]">
+        {convos.data?.length ? (
+          <div className="mt-5 flex items-center justify-between rounded-[12px] border border-line bg-surface px-4 py-2.5 clay-card text-[13px] animate-rise [animation-delay:30ms]">
+            <div className="flex items-center gap-2 text-ink-2 truncate mr-3 min-w-0">
+              <IconClock size={15} className="shrink-0 text-ink-3" />
+              <span className="text-ink-3 shrink-0">Resume previous:</span>
+              <span className="font-medium text-ink truncate">"{convos.data[0].title || "Untitled question"}"</span>
+              <span className="text-ink-3 text-[11.5px] shrink-0">({relativeTime(convos.data[0].updated_at)})</span>
+            </div>
+            <Link
+              href={`/o/${org.slug}/chat/${convos.data[0].id}`}
+              className="shrink-0 flex items-center gap-1.5 font-medium text-ink hover:text-accent text-[12.5px] transition-colors"
+            >
+              Continue <IconArrowRight size={13} />
+            </Link>
+          </div>
+        ) : null}
+
+        <div className="mt-6 animate-rise [animation-delay:60ms]">
           <Composer
             value={state}
             onChange={setState}
@@ -126,7 +171,7 @@ function NewChat() {
           {health.data && !health.data.llm_configured ? (
             <p className="mt-3 flex items-start gap-2 text-[12.5px] leading-relaxed text-ink-3">
               <IconInfo size={15} className="mt-px shrink-0 text-warn" />
-              No model API key is configured, so Strata will search and show sources without writing an answer. Set
+              No model API key is configured, so Causway will search and show sources without writing an answer. Set
               NVIDIA_API_KEY or ANTHROPIC_API_KEY on the server to enable the agent.
             </p>
           ) : null}
@@ -145,8 +190,7 @@ function NewChat() {
                     void send(prompt, a.id, a.mode);
                   }}
                   className={cn(
-                    "group flex items-start gap-3 rounded-[14px] border border-line bg-surface p-3.5 text-left transition-all",
-                    "hover:-translate-y-px hover:border-line-strong hover:shadow-[0_8px_24px_-16px_rgba(0,0,0,.3)]",
+                    "group flex items-start gap-3 rounded-[14px] bg-surface p-3.5 text-left transition-all clay-card",
                   )}
                 >
                   <GlyphTile name={a.glyph} hue={org.hue} size={32} />
@@ -156,6 +200,39 @@ function NewChat() {
                   </span>
                   <IconArrowRight size={15} className="mt-1 text-ink-3 opacity-0 transition-opacity group-hover:opacity-100" />
                 </button>
+              ))}
+            </div>
+          </div>
+        ) : null}
+
+        {convos.data?.length ? (
+          <div className="mt-10 animate-rise [animation-delay:180ms]">
+            <div className="mb-3 flex items-center justify-between">
+              <div className="font-mono text-[10.5px] tracking-wider text-ink-3 uppercase">
+                Past Questions ({convos.data.length})
+              </div>
+            </div>
+            <div className="grid gap-2 sm:grid-cols-2">
+              {convos.data.slice(0, 6).map((c) => (
+                <Link
+                  key={c.id}
+                  href={`/o/${org.slug}/chat/${c.id}`}
+                  className="group flex flex-col justify-between rounded-[14px] bg-surface p-3.5 text-left transition-all clay-card hover:border-line-strong"
+                >
+                  <div className="flex items-start justify-between gap-2">
+                    <span className="font-medium text-[13.5px] text-ink line-clamp-2 leading-snug group-hover:text-accent">
+                      {c.title || "Untitled question"}
+                    </span>
+                    <IconArrowRight size={14} className="mt-0.5 shrink-0 text-ink-3 opacity-0 transition-opacity group-hover:opacity-100" />
+                  </div>
+                  <div className="mt-3 flex items-center gap-2 text-[11.5px] text-ink-3">
+                    <IconClock size={12} />
+                    <span>{relativeTime(c.updated_at)}</span>
+                    {c.scope_org_ids.length > 1 ? (
+                      <span className="rounded bg-surface-3 px-1.5 py-0.5 text-[10px] font-medium text-ink-2">Multi-org</span>
+                    ) : null}
+                  </div>
+                </Link>
               ))}
             </div>
           </div>

@@ -14,7 +14,8 @@ export function useTheme() {
 
   useEffect(() => {
     try {
-      setPref((localStorage.getItem("strata-theme") as ThemePref) || "system");
+      const stored = localStorage.getItem("causway-theme") || localStorage.getItem("strata-theme");
+      setPref((stored as ThemePref) || "system");
     } catch {}
   }, []);
 
@@ -29,6 +30,7 @@ export function useTheme() {
   const set = (next: ThemePref) => {
     setPref(next);
     try {
+      localStorage.setItem("causway-theme", next);
       localStorage.setItem("strata-theme", next);
     } catch {}
     apply(next);

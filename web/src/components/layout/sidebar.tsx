@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   IconAgent,
   IconAudit,
@@ -28,7 +28,7 @@ import {
   IconTable,
   IconTrash,
 } from "@/components/icons";
-import { Avatar, OrgMark, StrataMark } from "@/components/illustrations";
+import { Avatar, OrgMark, CauswayMark, StrataMark } from "@/components/illustrations";
 import { Menu, MenuContent, MenuItem, MenuLabel, MenuSeparator, MenuTrigger, Segmented } from "@/components/ui";
 import { useTheme } from "@/components/theme";
 import { api } from "@/lib/api";
@@ -41,9 +41,53 @@ export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
   const pathname = usePathname();
   const base = `/o/${org.slug}`;
   const isAdmin = atLeast(org.role, "admin");
+  const convos = useConversations(org.slug);
+  const [lastChatId, setLastChatId] = useState<string | null>(() => {
+    if (typeof window !== "undefined") {
+      try {
+        return (
+          localStorage.getItem(`causway-last-chat-${org.slug}`) ||
+          localStorage.getItem(`strata-last-chat-${org.slug}`) ||
+          null
+        );
+      } catch {
+        return null;
+      }
+    }
+    return null;
+  });
+
+  useEffect(() => {
+    if (typeof window !== "undefined") {
+      try {
+        const stored =
+          localStorage.getItem(`causway-last-chat-${org.slug}`) ||
+          localStorage.getItem(`strata-last-chat-${org.slug}`);
+        if (stored) setLastChatId(stored);
+      } catch {}
+    }
+  }, [org.slug, pathname]);
+
+  // Determine the target for "Chat" in sidebar navigation:
+  // If currently inside a chat, keep the current conversation.
+  // Otherwise, restore the user's active/last chat in this org (or most recent),
+  // so switching to other features and clicking "Chat" NEVER vanishes past context.
+  const chatHref = useMemo(() => {
+    if (pathname.startsWith(`${base}/chat/`)) return pathname;
+    if (lastChatId && (!convos.data || convos.data.some((c) => c.id === lastChatId))) {
+      return `${base}/chat/${lastChatId}`;
+    }
+    if (convos.data?.[0]?.id) {
+      return `${base}/chat/${convos.data[0].id}`;
+    }
+    if (lastChatId) {
+      return `${base}/chat/${lastChatId}`;
+    }
+    return `${base}/chat`;
+  }, [base, pathname, lastChatId, convos.data]);
 
   const nav = [
-    { href: `${base}/chat`, label: "Chat", icon: IconChat, match: `${base}/chat` },
+    { href: chatHref, label: "Chat", icon: IconChat, match: `${base}/chat` },
     { href: `${base}/sources`, label: "Sources", icon: IconSources, match: `${base}/sources` },
     { href: `${base}/collections`, label: "Collections", icon: IconLayers, match: `${base}/collections` },
     { href: `${base}/agents`, label: "Agents", icon: IconAgent, match: `${base}/agents` },
@@ -62,39 +106,50 @@ export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
   ];
 
   return (
-    <nav className="flex h-full flex-col gap-1 bg-surface-2/40 px-2.5 pt-3 pb-2.5" aria-label="Primary">
+    <nav className="flex h-full flex-col gap-1 bg-surface-2/60 px-3 pt-3 pb-2.5 border-r border-line" aria-label="Primary">
       <OrgSwitcher />
 
       <Link
-        href={`${base}/chat`}
+        href={`${base}/chat?new=1`}
         onClick={onNavigate}
-        className="mt-2 mb-2 flex h-9 items-center gap-2 rounded-[var(--radius-ctl)] border border-line bg-surface px-3 text-[13.5px] font-medium shadow-[0_1px_0_rgba(0,0,0,.03)] transition-colors hover:border-line-strong"
+        className="mt-2 mb-2 flex h-9 items-center gap-2 rounded-[11px] border border-line bg-surface px-3 text-[13.5px] font-medium clay-button-secondary transition-all hover:border-line-strong hover:bg-surface-2"
       >
         <IconPlus size={16} className="text-ink-3" />
         New question
       </Link>
 
-      <ul className="flex flex-col gap-px">
+      <ul className="flex flex-col gap-0.5 shrink-0">
         {nav.map((item) => {
-          const active = item.match === `${base}/chat` ? pathname === `${base}/chat` : pathname.startsWith(item.match);
+          const active = item.match === `${base}/chat` ? pathname.startsWith(`${base}/chat`) : pathname.startsWith(item.match);
           return (
-            <li key={item.href}>
+            <li key={item.label}>
               <Link
                 href={item.href}
                 onClick={onNavigate}
                 aria-current={active ? "page" : undefined}
                 className={cn(
-                  "group flex h-8 items-center gap-2.5 rounded-[8px] px-2.5 text-[13.5px] transition-colors",
-                  active ? "bg-surface font-medium text-ink shadow-[0_0_0_1px_var(--line)]" : "text-ink-2 hover:bg-surface-2 hover:text-ink",
+                  "group flex h-8 items-center gap-2.5 rounded-[9px] px-2.5 text-[13.5px] transition-all",
+                  active ? "bg-surface font-semibold text-ink clay-card" : "text-ink-2 hover:bg-surface-2 hover:text-ink",
                 )}
               >
-                <item.icon size={17} className={active ? "text-accent" : "text-ink-3 group-hover:text-ink-2"} />
+                <item.icon size={17} className={active ? "text-ink" : "text-ink-3 group-hover:text-ink-2"} />
                 {item.label}
               </Link>
             </li>
           );
         })}
       </ul>
+
+      <div className="mt-3 pt-2.5 border-t border-line/60 flex items-center justify-between px-2.5 shrink-0">
+        <span className="font-mono text-[10.5px] tracking-wider text-ink-3 uppercase font-medium">
+          Recent Questions
+        </span>
+        {convos.data?.length ? (
+          <span className="font-mono text-[10px] text-ink-3 bg-surface px-1.5 py-0.5 rounded-full border border-line">
+            {convos.data.length}
+          </span>
+        ) : null}
+      </div>
 
       <ConversationList onNavigate={onNavigate} />
 
@@ -126,7 +181,15 @@ function OrgSwitcher() {
           <MenuItem
             key={o.id}
             icon={<OrgMark name={o.name} hue={o.hue} size={18} />}
-            onSelect={() => router.push(`/o/${o.slug}/chat`)}
+            onSelect={() => {
+              let lastChat: string | null = null;
+              try {
+                lastChat =
+                  localStorage.getItem(`causway-last-chat-${o.slug}`) ||
+                  localStorage.getItem(`strata-last-chat-${o.slug}`);
+              } catch {}
+              router.push(lastChat ? `/o/${o.slug}/chat/${lastChat}` : `/o/${o.slug}/chat`);
+            }}
             trailing={o.id === org.id ? <IconCheck size={14} className="text-ink-2" /> : <span className="font-mono text-[10.5px] text-ink-3">{o.role}</span>}
           >
             {o.name}
@@ -161,13 +224,22 @@ function ConversationList({ onNavigate }: { onNavigate?: () => void }) {
     mutationFn: (id: string) => api.deleteConversation(org.slug, id),
     onSuccess: (_, id) => {
       qc.invalidateQueries({ queryKey: qk.conversations(org.slug) });
-      if (pathname.endsWith(id)) router.push(`/o/${org.slug}/chat`);
+      try {
+        if (
+          localStorage.getItem(`causway-last-chat-${org.slug}`) === id ||
+          localStorage.getItem(`strata-last-chat-${org.slug}`) === id
+        ) {
+          localStorage.removeItem(`causway-last-chat-${org.slug}`);
+          localStorage.removeItem(`strata-last-chat-${org.slug}`);
+        }
+      } catch {}
+      if (pathname.endsWith(id)) router.push(`/o/${org.slug}/chat?new=1`);
       toast("Conversation deleted");
     },
   });
 
   return (
-    <div className="mt-4 min-h-0 flex-1 overflow-y-auto pr-0.5">
+    <div className="mt-1 min-h-[140px] flex-1 overflow-y-auto pr-0.5">
       {isLoading ? (
         <div className="flex flex-col gap-2 px-2.5 pt-2">
           {[70, 85, 60, 75].map((w) => (
@@ -246,7 +318,7 @@ function UserMenu({ name, email, hue, orgCount }: { name: string; email: string;
               <div className="truncate text-[13px] font-medium">{name}</div>
               <div className="truncate text-[11.5px] text-ink-3">{email}</div>
             </div>
-            <StrataMark size={14} className="text-ink-3" />
+            <CauswayMark size={14} className="text-ink-3" />
           </button>
         </MenuTrigger>
         <MenuContent side="top" className="w-64">

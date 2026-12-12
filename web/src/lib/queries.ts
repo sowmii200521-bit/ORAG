@@ -53,7 +53,11 @@ export const useCollections = (slug: string) =>
   useQuery({ queryKey: qk.collections(slug), queryFn: () => api.collections(slug) });
 export const useAgents = (slug: string) => useQuery({ queryKey: qk.agents(slug), queryFn: () => api.agents(slug) });
 export const useConversations = (slug: string) =>
-  useQuery({ queryKey: qk.conversations(slug), queryFn: () => api.conversations(slug) });
+  useQuery({
+    queryKey: qk.conversations(slug),
+    queryFn: () => api.conversations(slug),
+    refetchOnMount: "always",
+  });
 export const useModels = () => useQuery({ queryKey: qk.models, queryFn: api.models, staleTime: 5 * 60_000 });
 /** Admin only (the API answers 403 to everyone else). */
 export const useGaps = (slug: string, days: number, enabled = true) =>

@@ -11,11 +11,11 @@ import { cn } from "@/lib/utils";
 /** What a Slack app needs to read channel history (channels:join lets it join public channels itself). */
 const SLACK_MANIFEST = {
   display_information: {
-    name: "Strata",
-    description: "Indexes channel history into Strata",
+    name: "Causway",
+    description: "Indexes channel history into Causway",
     background_color: "#1f1f1f",
   },
-  features: { bot_user: { display_name: "Strata", always_online: false } },
+  features: { bot_user: { display_name: "Causway", always_online: false } },
   oauth_config: {
     scopes: {
       bot: ["channels:history", "channels:read", "channels:join", "groups:history", "groups:read", "users:read"],
@@ -87,7 +87,7 @@ export function SetupSteps({ kind, secret }: { kind: SourceKind; secret: string 
         <Step n={3} title="Create a JSON key and paste it below">
           Open the service account → <b>Keys</b> → <b>Add key</b> → <b>Create new key</b> → JSON. Paste the downloaded file&apos;s contents.
         </Step>
-        <Step n={4} title="Share what Strata should read with the account">
+        <Step n={4} title="Share what Causway should read with the account">
           {email ? (
             <span className="mt-1 flex flex-wrap items-center gap-1.5">
               In Drive, <b>Share</b> each folder with
@@ -115,7 +115,7 @@ export function SetupSteps({ kind, secret }: { kind: SourceKind; secret: string 
     return (
       <ol className="flex flex-col gap-3 rounded-[12px] border border-line bg-surface-2/40 p-3.5">
         <Step n={1} title="Create the Slack app">
-          <Link href={SLACK_NEW_APP}>Create it with the scopes Strata needs</Link>, choose your workspace, then <b>Create</b>. If the form opens
+          <Link href={SLACK_NEW_APP}>Create it with the scopes Causway needs</Link>, choose your workspace, then <b>Create</b>. If the form opens
           empty, pick <b>From a manifest</b> and paste{" "}
           <button type="button" onClick={() => copy(JSON.stringify(SLACK_MANIFEST, null, 2), "Manifest")} className="text-accent hover:underline">
             this manifest
@@ -126,7 +126,7 @@ export function SetupSteps({ kind, secret }: { kind: SourceKind; secret: string 
           <b>Install App</b> → <b>Install to Workspace</b> → Allow, then copy the <b>Bot User OAuth Token</b> (xoxb-…).
         </Step>
         <Step n={3} title="Check access, then pick channels">
-          Public channels are joined automatically. For a private channel, type <code className="font-mono text-[11.5px]">/invite @Strata</code> in it
+          Public channels are joined automatically. For a private channel, type <code className="font-mono text-[11.5px]">/invite @Causway</code> in it
           first. This app only reads history; the Slack bot that answers questions is set up under Settings → Slack.
         </Step>
       </ol>

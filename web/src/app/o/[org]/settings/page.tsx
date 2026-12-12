@@ -111,7 +111,7 @@ export default function SettingsPage() {
 
             <Section
               title="Agent"
-              description="How Strata reasons for this organization."
+              description="How Causway reasons for this organization."
               aside={
                 health.data ? (
                   health.data.llm_configured ? (
@@ -465,8 +465,8 @@ function McpSetup({ apiKey }: { apiKey: string | null }) {
   const bearer = `Bearer ${apiKey ?? "<your key>"}`;
   const snippet =
     client === "claude"
-      ? `claude mcp add --transport http strata \\\n  ${url} \\\n  --header "Authorization: ${bearer}"`
-      : JSON.stringify({ mcpServers: { strata: { type: "http", url, headers: { Authorization: bearer } } } }, null, 2);
+      ? `claude mcp add --transport http causway \\\n  ${url} \\\n  --header "Authorization: ${bearer}"`
+      : JSON.stringify({ mcpServers: { causway: { type: "http", url, headers: { Authorization: bearer } } } }, null, 2);
 
   return (
     <div className="rounded-[12px] border border-line bg-surface-2/40 p-3.5">

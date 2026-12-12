@@ -72,7 +72,7 @@ export default function OnboardingPage() {
 
           <Field label="URL" htmlFor="org-slug" hint="Lowercase letters, numbers and dashes." error={error}>
             <div className="flex h-9 items-center rounded-[var(--radius-ctl)] border border-line bg-surface-2 text-sm focus-within:border-line-strong focus-within:shadow-[0_0_0_3px_var(--ring)]">
-              <span className="pl-3 font-mono text-[12.5px] text-ink-3">strata/o/</span>
+              <span className="pl-3 font-mono text-[12.5px] text-ink-3">causway/o/</span>
               <input
                 id="org-slug"
                 value={effectiveSlug}
@@ -129,7 +129,7 @@ export default function OnboardingPage() {
             <div className="my-6 border-t border-dashed border-line" />
             <ConduitArt className="mx-auto max-w-[260px]" />
             <p className="mt-6 text-[13px] leading-relaxed text-ink-3">
-              Next you&apos;ll connect a source — upload files, crawl a site, or point at a GitHub repository. Strata parses,
+              Next you&apos;ll connect a source — upload files, crawl a site, or point at a GitHub repository. Causway parses,
               chunks and indexes it so the agent can cite it.
             </p>
           </div>

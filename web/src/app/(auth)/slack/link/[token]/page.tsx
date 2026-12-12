@@ -46,7 +46,7 @@ export default function SlackLinkPage({ params }: { params: Promise<{ token: str
       <div>
         <h1 className="font-display text-[36px] leading-none tracking-tight">Link not available</h1>
         <p className="mt-3 text-[14px] text-ink-3">
-          {preview.error instanceof ApiError ? preview.error.message : "This link couldn't be opened"}. Ask the Strata bot in Slack
+          {preview.error instanceof ApiError ? preview.error.message : "This link couldn't be opened"}. Ask the Causway bot in Slack
           again for a new one.
         </p>
       </div>
@@ -64,7 +64,7 @@ export default function SlackLinkPage({ params }: { params: Promise<{ token: str
         <p className="font-mono text-[11px] tracking-wider text-ink-3 uppercase">Slack · {p.team_name}</p>
         <h1 className="mt-2 font-display text-[38px] leading-[1.05] tracking-tight">Connect your Slack account</h1>
         <p className="mt-3 text-[14px] leading-relaxed text-ink-3">
-          <span className="font-medium text-ink">{who}</span> in {p.team_name} will be able to ask Strata as{" "}
+          <span className="font-medium text-ink">{who}</span> in {p.team_name} will be able to ask Causway as{" "}
           <span className="font-medium text-ink">{me.data?.user.email}</span>, and see what you can see. Only confirm if that Slack
           account is yours and you asked the bot yourself: anyone who sends you this link could be asking to act as you.
         </p>
@@ -75,11 +75,11 @@ export default function SlackLinkPage({ params }: { params: Promise<{ token: str
           <IconCheck size={15} /> Connected. Ask the bot your question again in Slack.
         </p>
       ) : p.linked === "other" ? (
-        <Notice>This Slack account is already connected to another Strata account. It has to be disconnected there first.</Notice>
+        <Notice>This Slack account is already connected to another Causway account. It has to be disconnected there first.</Notice>
       ) : p.expired ? (
-        <Notice>This link has expired. Ask the Strata bot in Slack again for a new one.</Notice>
+        <Notice>This link has expired. Ask the Causway bot in Slack again for a new one.</Notice>
       ) : p.used ? (
-        <Notice>This link was already used. Ask the Strata bot in Slack again for a new one.</Notice>
+        <Notice>This link was already used. Ask the Causway bot in Slack again for a new one.</Notice>
       ) : !p.eligible ? (
         <Notice>
           None of your organizations has connected {p.team_name}. Ask an admin of your organization to connect it under Settings →
@@ -94,7 +94,7 @@ export default function SlackLinkPage({ params }: { params: Promise<{ token: str
       {links.data?.length ? <LinkedAccounts links={links.data} /> : null}
       {me.data?.orgs.length ? (
         <Link href={`/o/${me.data.orgs[0].slug}/chat`} className="text-[13px] text-ink-3 underline decoration-line-strong underline-offset-4 hover:text-ink">
-          Go to Strata
+          Go to Causway
         </Link>
       ) : null}
     </div>

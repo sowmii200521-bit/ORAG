@@ -58,7 +58,7 @@ function SlackSettings() {
                 <div>
                   <h2 className="text-[15px] font-semibold">Slack</h2>
                   <p className="mt-0.5 text-[13px] text-ink-3">
-                    People mention <span className="font-medium text-ink-2">@Strata</span> in a channel or message it directly, and get a
+                    People mention <span className="font-medium text-ink-2">@Causway</span> in a channel or message it directly, and get a
                     cited answer in the thread, with exactly the access they have here.
                   </p>
                 </div>
@@ -118,7 +118,7 @@ function useInstallResult() {
   useEffect(() => {
     if (!connected && !error) return;
     if (connected) {
-      toast.success(`Connected ${connected}`, { description: "Invite @Strata to a channel, or send it a direct message." });
+      toast.success(`Connected ${connected}`, { description: "Invite @Causway to a channel, or send it a direct message." });
       qc.invalidateQueries({ queryKey: qk.slack(org.slug) });
     } else if (error) {
       toast.error(INSTALL_ERRORS[error] ?? `Slack couldn't connect (${error}).`);
@@ -218,7 +218,7 @@ function WorkspaceCard({ ws }: { ws: SlackWorkspace }) {
     const ok = await confirmAction({
       title: `Disconnect ${ws.team_name}?`,
       body: last
-        ? `Strata stops answering in ${ws.team_name} and its bot token is revoked. Channel settings and linked accounts there are removed.`
+        ? `Causway stops answering in ${ws.team_name} and its bot token is revoked. Channel settings and linked accounts there are removed.`
         : `People in ${ws.team_name} can no longer ask ${org.name}, and ${org.name} is removed from every channel's scope there. Other organizations stay connected.`,
       confirmLabel: "Disconnect",
       danger: true,

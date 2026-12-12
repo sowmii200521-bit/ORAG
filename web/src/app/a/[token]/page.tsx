@@ -9,7 +9,7 @@ import { Answer } from "@/components/chat/answer";
 import { DocumentSheet } from "@/components/chat/document-sheet";
 import { SourceStrip } from "@/components/chat/messages";
 import { IconArrowRight, IconCheck, IconLock } from "@/components/icons";
-import { OrgMark, StrataMark, Wordmark } from "@/components/illustrations";
+import { OrgMark, CauswayMark, Wordmark } from "@/components/illustrations";
 import { OrgContext } from "@/components/layout/org-context";
 import { Button, Card, Skeleton } from "@/components/ui";
 import { api, ApiError } from "@/lib/api";
@@ -60,7 +60,7 @@ function SharedAnswerView({ token }: { token: string }) {
   return (
     <main className="min-h-screen">
       <header className="flex h-14 items-center justify-between border-b border-line px-5 sm:px-8">
-        <Link href="/" aria-label="Strata home">
+        <Link href="/" aria-label="Causway home">
           <Wordmark />
         </Link>
         {org ? (
@@ -92,8 +92,8 @@ function SharedAnswerView({ token }: { token: string }) {
               <OrgContext.Provider value={{ org, orgs: me.data.orgs, user: me.data.user }}>
                 <article className="mt-6">
                   <header className="mb-2 flex items-center gap-2 text-[12.5px] text-ink-3">
-                    <StrataMark size={16} className="text-ink" />
-                    <span className="font-medium text-ink-2">Strata</span>
+                    <CauswayMark size={16} className="text-ink" />
+                    <span className="font-medium text-ink-2">Causway</span>
                     {data.answered_at ? <span>· answered {relativeTime(data.answered_at)}</span> : null}
                   </header>
                   <Answer content={data.answer} sources={data.sources} streaming={false} onOpenSource={setOpen} />

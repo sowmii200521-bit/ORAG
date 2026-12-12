@@ -33,7 +33,7 @@ const KINDS: { value: AccessKind | "all"; label: string }[] = [
 
 const CHANNELS: { value: AuditChannel | "all"; label: string }[] = [
   { value: "all", label: "Any channel" },
-  { value: "app", label: "Strata app" },
+  { value: "app", label: "Causway app" },
   { value: "api", label: "API key" },
   { value: "mcp", label: "MCP server" },
   { value: "slack", label: "Slack" },
@@ -553,7 +553,7 @@ function ChannelBadge({ actor, channel, onActor }: { actor: AuditActor; channel:
   if (channel === "app") return null;
   if (channel === "slack")
     return (
-      <Tooltip label="Asked in Slack, answered with this person's Strata permissions">
+      <Tooltip label="Asked in Slack, answered with this person's Causway permissions">
         <Badge tone="outline">
           <IconChannel size={12} /> Slack
         </Badge>

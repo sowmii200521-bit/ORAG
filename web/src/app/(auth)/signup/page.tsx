@@ -35,10 +35,10 @@ function SignupForm() {
   const set = (k: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement>) => setForm({ ...form, [k]: e.target.value });
 
   return (
-    <form onSubmit={submit} className="flex flex-col gap-5">
+    <form onSubmit={submit} className="flex flex-col gap-5 rounded-[20px] bg-surface p-7 clay-card">
       <div>
-        <h1 className="font-display text-[40px] leading-none tracking-tight">Start digging</h1>
-        <p className="mt-3 text-[14px] text-ink-3">Create an account, then bring your first organization&apos;s knowledge in.</p>
+        <h1 className="font-sans text-[28px] font-bold tracking-tight text-ink">Get started</h1>
+        <p className="mt-1.5 text-[13.5px] text-ink-3">Create your account to start answering across organizations with Causway V2.</p>
       </div>
       <Field label="Full name" htmlFor="name">
         <Input id="name" autoComplete="name" required value={form.name} onChange={set("name")} autoFocus />
@@ -49,12 +49,12 @@ function SignupForm() {
       <Field label="Password" htmlFor="password" hint="At least 8 characters." error={error}>
         <Input id="password" type="password" autoComplete="new-password" required value={form.password} onChange={set("password")} />
       </Field>
-      <Button type="submit" variant="primary" size="lg" loading={loading} className="justify-center">
+      <Button type="submit" variant="primary" size="lg" loading={loading} className="w-full justify-center mt-1">
         Create account <IconArrowRight size={16} />
       </Button>
-      <p className="text-center text-[13px] text-ink-3">
+      <p className="text-center text-[13px] text-ink-3 pt-1">
         Already have an account?{" "}
-        <Link href="/login" className="font-medium text-ink underline decoration-line-strong underline-offset-4 hover:decoration-accent">
+        <Link href="/login" className="font-medium text-ink underline decoration-line-strong underline-offset-4 hover:decoration-ink">
           Sign in
         </Link>
       </p>

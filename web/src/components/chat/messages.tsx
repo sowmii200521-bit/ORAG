@@ -4,7 +4,7 @@ import { useState } from "react";
 import { toast } from "sonner";
 import Link from "next/link";
 import { IconCheck, IconCopy, IconDeep, IconLink, IconPaperclip, IconQuick, IconRequest, IconThumbDown, IconThumbUp, IconVerified, IconWarning, IconX } from "@/components/icons";
-import { OrgMark, StrataMark } from "@/components/illustrations";
+import { OrgMark, CauswayMark } from "@/components/illustrations";
 import { useCurrentOrg } from "@/components/layout/org-context";
 import { RequestDocumentDialog } from "@/components/gaps/request-dialog";
 import { Menu, MenuContent, MenuItem, MenuTrigger, Tooltip } from "@/components/ui";
@@ -35,7 +35,7 @@ export function UserMessage({ content, attachments }: { content: string; attachm
           ))}
         </div>
       ) : null}
-      <div className="max-w-[85%] rounded-[16px] rounded-br-[5px] bg-surface-2 px-4 py-2.5 text-[15px] leading-relaxed whitespace-pre-wrap text-ink">
+      <div className="max-w-[85%] rounded-[18px] rounded-br-[5px] border border-line bg-surface-2 px-4.5 py-3 text-[15px] leading-relaxed whitespace-pre-wrap text-ink shadow-[var(--clay-card)]">
         {content}
       </div>
     </div>
@@ -76,8 +76,8 @@ export function AssistantMessage(props: AssistantProps) {
       onMouseDown={props.onFocus}
     >
       <header className="mb-2 flex items-center gap-2 text-[12.5px] text-ink-3">
-        <StrataMark size={16} className="text-ink" />
-        <span className="font-medium text-ink-2">{props.agentName ?? "Strata"}</span>
+        <CauswayMark size={16} className="text-ink" />
+        <span className="font-medium text-ink-2">{props.agentName ?? "Causway"}</span>
         <span className="inline-flex items-center gap-1 rounded-[6px] border border-line px-1.5 py-px font-mono text-[10.5px] tracking-wide uppercase">
           {mode === "deep" ? <IconDeep size={11} /> : <IconQuick size={11} />}
           {mode}
@@ -146,7 +146,7 @@ export function SourceStrip({ sources, onOpenSource }: { sources: SourceRef[]; o
           key={s.ref}
           type="button"
           onClick={() => onOpenSource(s)}
-          className="group/src flex min-w-0 items-start gap-2.5 rounded-[11px] border border-line bg-surface px-3 py-2.5 text-left transition-colors hover:border-line-strong"
+          className="group/src flex min-w-0 items-start gap-2.5 rounded-[12px] border border-line bg-surface p-3 text-left transition-all hover:border-line-strong hover:shadow-[var(--clay-card)] hover:-translate-y-0.5 active:translate-y-0"
         >
           <span
             className="mt-px grid h-5 min-w-5 place-items-center rounded-[5px] px-1 font-mono text-[10.5px] font-medium"
